@@ -3,12 +3,12 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'examples/complete/**'
-      - 'main.tf'
-      - 'variables.tf'
-      - 'outputs.tf'
-      - '.terraform/**' # Include .terraform for provider changes
+    # paths:
+    #   - 'examples/complete/**'
+    #   - 'main.tf'
+    #   - 'variables.tf'
+    #   - 'outputs.tf'
+    #   - '.terraform/**' # Include .terraform for provider changes
 
   workflow_dispatch:
 
@@ -25,9 +25,6 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.5.x
-
-      - name: Change to Example Directory
-        run: cd examples/complete
 
       - name: Terraform Init
         run: terraform init -upgrade
