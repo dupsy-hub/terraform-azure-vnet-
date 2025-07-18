@@ -16,7 +16,7 @@ jobs:
   terraform_plan_validate:
 
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -37,6 +37,6 @@ jobs:
         run: terraform validate
         working-directory: examples/complete 
 
-      - name: Terraform Plan
-        run: terraform plan
+      - name: Terraform Format Check
+        run: terraform fmt -check
         working-directory: examples/complete 
