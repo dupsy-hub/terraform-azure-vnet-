@@ -1,3 +1,11 @@
+output "resource_group_name" {
+  value = var.use_existing_rg ? data.azurerm_resource_group.existing[0].name : azurerm_resource_group.new[0].name
+}
+
+output "location" {
+  value = var.use_existing_rg ? data.azurerm_resource_group.existing[0].location : azurerm_resource_group.new[0].location
+}
+
 output "vnet_id" {
   description = "The ID of the Virtual Network."
   value       = azurerm_virtual_network.vnet.id
@@ -28,7 +36,7 @@ output "private_subnet_ids" {
   value       = [azurerm_subnet.private_subnet_1.id]
 }
 
-output "resource_group_name" {
-  description = "The name of the resource group used by the module."
-  value       = azurerm_resource_group.rg.name
-}
+# output "resource_group_name" {
+#   description = "The name of the resource group used by the module."
+#   value       = azurerm_resource_group.rg.name
+# }

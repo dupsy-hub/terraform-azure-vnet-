@@ -8,6 +8,12 @@ variable "location" {
   type        = string
 }
 
+variable "use_existing_rg" {
+  description = "Check for exisiting resource group"
+  type        = bool
+  default     = true
+}
+
 variable "vnet_name" {
   description = "The name of the Virtual Network (VNet)."
   type        = string
@@ -24,11 +30,6 @@ variable "public_subnets" {
     name = string
     cidr = string
   }))
-  # Example:
-  # public_subnets = {
-  #   "public1" = { name = "public-subnet-1", cidr = "10.0.1.0/24" },
-  #   "public2" = { name = "public-subnet-2", cidr = "10.0.2.0/24" }
-  # }
 }
 
 variable "private_subnet_1_name" {
