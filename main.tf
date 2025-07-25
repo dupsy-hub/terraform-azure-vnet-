@@ -58,6 +58,13 @@ resource "azurerm_subnet" "private_subnet_1" {
   address_prefixes     = [var.private_subnet_1_cidr]
 }
 
+resource "azurerm_subnet" "app_gateway_subnet" {
+  name                 = var.app_gateway_subnet_name
+  resource_group_name  = local.final_rg_name
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = [var.app_gateway_subnet_cidr]
+}
+
 
 resource "azurerm_subnet_nat_gateway_association" "nat_associaton" {
   subnet_id      = azurerm_subnet.private_subnet_1.id

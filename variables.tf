@@ -53,3 +53,14 @@ variable "tags" {
   type        = map(string)
   default     = {} # Provide a default empty map if no tags are provided.
 }
+
+
+variable "app_gateway_subnet_name" {
+  description = "Name of the subnet for Azure Application Gateway"
+  type        = string
+}
+
+variable "app_gateway_subnet_cidr" {
+  description = "CIDR block for the Azure Application Gateway subnet"
+  type        = string
+}

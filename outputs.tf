@@ -36,7 +36,7 @@ output "private_subnet_ids" {
   value       = [azurerm_subnet.private_subnet_1.id]
 }
 
-# output "resource_group_name" {
-#   description = "The name of the resource group used by the module."
-#   value       = azurerm_resource_group.rg.name
-# }
+output "app_gateway_subnet_id" {
+  description = "The ID of the subnet dedicated for Azure Application Gateway"
+  value       = azurerm_subnet.app_gateway_subnet.id
+}
