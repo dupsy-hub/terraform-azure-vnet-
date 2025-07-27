@@ -23,11 +23,6 @@ resource "azurerm_resource_group" "new" {
   tags     = var.tags
 }
 
-locals {
-  final_rg_name     = var.use_existing_rg ? data.azurerm_resource_group.existing[0].name : azurerm_resource_group.new[0].name
-  final_rg_location = var.use_existing_rg ? data.azurerm_resource_group.existing[0].location : azurerm_resource_group.new[0].location
-}
-
 
 # Resource: Azure Virtual Network (VNet)
 resource "azurerm_virtual_network" "vnet" {
@@ -40,33 +35,40 @@ resource "azurerm_virtual_network" "vnet" {
 }
 
 
-# Resource: Public Subnet (2)
+# Resource: Public Subnets
 resource "azurerm_subnet" "public_subnets" {
- 
-  for_each = var.public_subnets
-  name                 = each.value.name
-  virtual_network_name = azurerm_virtual_network.vnet.name
+  for_each = { for idx, name in var.public_subnet_names : name => local.public_subnet_cidrs[idx] }
+
+  name                 = each.key
   resource_group_name  = local.final_rg_name
-  address_prefixes     = [each.value.cidr]
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = [each.value]
 }
+
 
 # Resource: Private Subnet 1
-resource "azurerm_subnet" "private_subnet_1" {
-  name                 = var.private_subnet_1_name
-  virtual_network_name = azurerm_virtual_network.vnet.name
-  resource_group_name  = local.final_rg_name
-  address_prefixes     = [var.private_subnet_1_cidr]
-}
+resource "azurerm_subnet" "private_subnets" {
+  for_each = { for idx, name in local.private_subnet_names : name => local.private_subnet_cidrs[idx] }
 
-resource "azurerm_subnet" "app_gateway_subnet" {
-  name                 = var.app_gateway_subnet_name
+  name                 = each.key
   resource_group_name  = local.final_rg_name
   virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes     = [var.app_gateway_subnet_cidr]
+  address_prefixes     = [each.value]
+}
+
+resource "azurerm_subnet" "app_gateway_subnets" {
+  for_each = { for idx, name in var.app_gateway_subnet_names : name => local.app_gateway_subnet_cidrs[idx] }
+
+  name                 = each.key
+  resource_group_name  = local.final_rg_name
+  virtual_network_name = azurerm_virtual_network.vnet.name
+  address_prefixes     = [each.value]
 }
 
 
-resource "azurerm_subnet_nat_gateway_association" "nat_associaton" {
-  subnet_id      = azurerm_subnet.private_subnet_1.id
-  nat_gateway_id = var.nat_gateway_id
+resource "azurerm_subnet_nat_gateway_association" "nat_assoc" {
+  for_each = azurerm_subnet.private_subnets
+
+  subnet_id      = each.value.id
+  nat_gateway_id = var.nat_gateway_id[local.private_subnet_map[each.key].zone]
 }

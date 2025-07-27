@@ -14,39 +14,12 @@ variable "use_existing_rg" {
   default     = true
 }
 
-variable "vnet_name" {
-  description = "The name of the Virtual Network (VNet)."
-  type        = string
-}
-
-variable "vnet_address_space" {
-  description = "The CIDR block for the Virtual Network (e.g., '10.0.0.0/16')."
-  type        = string
-}
-
-variable "public_subnets" {
-  description = "A map of public subnet configurations (name and CIDR)."
-  type = map(object({
-    name = string
-    cidr = string
-  }))
-}
-
-variable "private_subnet_1_name" {
-  description = "The name of the private subnet."
-  type        = string
-}
-
-variable "private_subnet_1_cidr" {
-  description = "The CIDR block for the private subnet (e.g., '10.0.3.0/24')."
-  type        = string
-}
-
 variable "nat_gateway_id" {
   description = "The ID of the NAT Gateway to associate with the private subnet. Leave null if no NAT Gateway association is desired."
-  type        = string
-  default     = null
+  type        = map(string)
+  default     = {}
 }
+
 
 variable "tags" {
   description = "A map of tags to assign to the resources."
@@ -54,13 +27,29 @@ variable "tags" {
   default     = {} # Provide a default empty map if no tags are provided.
 }
 
-
-variable "app_gateway_subnet_name" {
-  description = "Name of the subnet for Azure Application Gateway"
+variable "vnet_name" {
+  description = "The name of the Virtual Network (VNet)."
   type        = string
 }
 
-variable "app_gateway_subnet_cidr" {
-  description = "CIDR block for the Azure Application Gateway subnet"
+variable "vnet_address_space" {
   type        = string
+  description = "The VNet address space"
+}
+
+variable "public_subnet_names" {
+  type        = list(string)
+  default     = []
+}
+
+variable "private_subnets_config" {
+  type = list(object({
+    name = string
+    zone = string     # e.g. "1", "2"
+  }))
+}
+
+variable "app_gateway_subnet_names" {
+  type        = list(string)
+  default     = []
 }
