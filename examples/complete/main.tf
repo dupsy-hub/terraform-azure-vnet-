@@ -28,7 +28,7 @@ module "vnet_example" {
 
 
   # Nat gateway id to be adjusted to match nat_gateway_id from module
-  nat_gateway_id = {
+  nat_gateway_ids_by_zone = {
     "1" = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/mock-rg/providers/Microsoft.Network/natGateways/mock-nat-gateway-1"
     "2" = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/mock-rg/providers/Microsoft.Network/natGateways/mock-nat-gateway-2"
   }
@@ -40,3 +40,5 @@ module "vnet_example" {
     Project     = "VNetModuleTest"
   }
 }
+
+

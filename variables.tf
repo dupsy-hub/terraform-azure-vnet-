@@ -14,12 +14,11 @@ variable "use_existing_rg" {
   default     = true
 }
 
-variable "nat_gateway_id" {
+variable "nat_gateway_ids_by_zone" {
   description = "The ID of the NAT Gateway to associate with the private subnet. Leave null if no NAT Gateway association is desired."
   type        = map(string)
   default     = {}
 }
-
 
 variable "tags" {
   description = "A map of tags to assign to the resources."
@@ -37,19 +36,15 @@ variable "vnet_address_space" {
   description = "The VNet address space"
 }
 
-variable "public_subnet_names" {
-  type        = list(string)
-  default     = []
-}
-
-variable "private_subnets_config" {
-  type = list(object({
-    name = string
-    zone = string     # e.g. "1", "2"
+variable "subnet_groups" {
+  type = map(object({
+    count = number
+    zone  = string
   }))
-}
-
-variable "app_gateway_subnet_names" {
-  type        = list(string)
-  default     = []
+  default = {
+    web     = { count = 2, zone = "1" }
+    api     = { count = 2, zone = "3" }
+    data    = { count = 2, zone = "2" }
+    gateway = { count = 1, zone = "2" }
+  }
 }

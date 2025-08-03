@@ -1,26 +1,36 @@
 locals {
-  public_subnet_cidrs = [
-    for i in range(length(var.public_subnet_names)) :
-    cidrsubnet(var.vnet_address_space, 4, i)
-  ]
+  # Flatten subnet definitions with name, index, group, zone
+  all_subnets = flatten([
+    for group, config in var.subnet_groups :
+    [
+      for i in range(config.count) : {
+        name  = "${group}-subnet-${i + 1}"
+        group = group
+        index = i
+        zone  = tostring((i % 3) + 1)
+      }
+    ]
+  ])
 
-  private_subnet_names       = [for s in var.private_subnets_config : s.name]
-  private_subnet_cidrs       = [for i in range(length(local.private_subnet_names)) : cidrsubnet(var.vnet_address_space, 4, i + length(var.public_subnet_names))]
-  private_subnet_map         = {
-    for idx, subnet in var.private_subnets_config :
+  # Assign CIDRs dynamically
+# Sorted subnet names for stable indexing
+subnet_cidrs = {
+  for idx, name in sort([for s in local.all_subnets : s.name]) :
+  name => cidrsubnet(var.vnet_address_space, 8, idx + 1)
+}
+
+
+
+  # Map with zone and cidr
+  subnet_map = {
+    for subnet in local.all_subnets :
     subnet.name => {
       zone = subnet.zone
-      cidr = cidrsubnet(var.vnet_address_space, 4, idx + length(var.public_subnet_names))
+      cidr = local.subnet_cidrs[subnet.name]
     }
   }
 
-
-  app_gateway_subnet_cidrs = [
-    for i in range(length(var.app_gateway_subnet_names)) :
-    cidrsubnet(var.vnet_address_space, 4, i + length(var.public_subnet_names) + length(local.private_subnet_names))
-  ]
-
   final_rg_name     = var.use_existing_rg ? data.azurerm_resource_group.existing[0].name : azurerm_resource_group.new[0].name
   final_rg_location = var.use_existing_rg ? data.azurerm_resource_group.existing[0].location : azurerm_resource_group.new[0].location
-
 }
+

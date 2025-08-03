@@ -34,41 +34,26 @@ resource "azurerm_virtual_network" "vnet" {
   tags = var.tags
 }
 
-
-# Resource: Public Subnets
-resource "azurerm_subnet" "public_subnets" {
-  for_each = { for idx, name in var.public_subnet_names : name => local.public_subnet_cidrs[idx] }
+resource "azurerm_subnet" "subnets" {
+  for_each = local.subnet_map
 
   name                 = each.key
   resource_group_name  = local.final_rg_name
   virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes     = [each.value]
+  address_prefixes     = [each.value.cidr]
 }
-
-
-# Resource: Private Subnet 1
-resource "azurerm_subnet" "private_subnets" {
-  for_each = { for idx, name in local.private_subnet_names : name => local.private_subnet_cidrs[idx] }
-
-  name                 = each.key
-  resource_group_name  = local.final_rg_name
-  virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes     = [each.value]
-}
-
-resource "azurerm_subnet" "app_gateway_subnets" {
-  for_each = { for idx, name in var.app_gateway_subnet_names : name => local.app_gateway_subnet_cidrs[idx] }
-
-  name                 = each.key
-  resource_group_name  = local.final_rg_name
-  virtual_network_name = azurerm_virtual_network.vnet.name
-  address_prefixes     = [each.value]
-}
-
 
 resource "azurerm_subnet_nat_gateway_association" "nat_assoc" {
-  for_each = azurerm_subnet.private_subnets
+  for_each = {
+    for name, config in local.subnet_map :
+    name => config
+    if contains(split("-", name), "gateway")
+  }
 
-  subnet_id      = each.value.id
-  nat_gateway_id = var.nat_gateway_id[local.private_subnet_map[each.key].zone]
+  subnet_id      = azurerm_subnet.subnets[each.key].id
+    nat_gateway_id = (
+    contains(keys(var.nat_gateway_ids_by_zone), each.value.zone)
+    ? var.nat_gateway_ids_by_zone[each.value.zone]
+    : values(var.nat_gateway_ids_by_zone)[0]
+  )
 }

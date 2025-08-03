@@ -16,37 +16,31 @@ output "vnet_name" {
   value       = azurerm_virtual_network.vnet.name
 }
 
-output "public_subnets" {
-  description = "Map of public subnet names to their IDs and CIDRs"
-  value = {
-    for key, subnet in azurerm_subnet.public_subnets :
-    key => {
-      id   = subnet.id
-      cidr = subnet.address_prefixes[0]
-    }
+output "subnet_names" {
+  description = "List of all subnet names"
+  value       = keys(azurerm_subnet.subnets)
+}
+
+output "subnet_cidrs" {
+  description = "Map of subnet names to their CIDRs"
+  value       = {
+    for name, subnet in azurerm_subnet.subnets :
+    name => subnet.address_prefixes[0]
   }
 }
 
-output "private_subnets" {
-  description = "Map of private subnet names to their IDs, CIDRs, and zone"
-  value = {
-    for key, subnet in azurerm_subnet.private_subnets :
-    key => {
-      id   = subnet.id
-      cidr = subnet.address_prefixes[0]
-      zone = local.private_subnet_map[key].zone
-    }
+output "subnet_ids" {
+  description = "Map of subnet names to their resource IDs"
+  value       = {
+    for name, subnet in azurerm_subnet.subnets :
+    name => subnet.id
   }
 }
 
-output "app_gateway_subnets" {
-  description = "Map of App Gateway subnet names to their IDs and CIDRs"
-  value = {
-    for key, subnet in azurerm_subnet.app_gateway_subnets :
-    key => {
-      id   = subnet.id
-      cidr = subnet.address_prefixes[0]
-    }
+output "subnet_zones" {
+  description = "Map of subnet names to their availability zones"
+  value       = {
+    for name, config in local.subnet_map :
+    name => config.zone
   }
 }
-

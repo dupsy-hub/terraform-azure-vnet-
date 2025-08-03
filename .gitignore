@@ -10,3 +10,4 @@ terraform.rc
 .vscode/
 .DS_Store
 *.log
+.examples/*
