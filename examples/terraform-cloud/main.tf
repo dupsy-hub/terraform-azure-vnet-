@@ -40,3 +40,79 @@ module "nat-gateway" {
   tags                    = var.tags
 
 }
+
+module "nsg" {
+  source = "../nsg"
+
+
+  resource_group_name = module.vnet_example.resource_group_name
+  location            = module.vnet_example.location
+  environment         = var.environment
+  tags                = var.tags
+  source_cidrs_by_tier      = module.vnet_example.subnet_cidrs_by_tier
+
+
+  nsgs = {
+  web = {
+    rules = [
+      {
+        name                       = "Allow-HTTP"
+        priority                   = 100
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "80"
+        source_address_prefix      = "Internet"
+        destination_address_prefix = "*"
+      },
+      {
+        name                       = "Allow-HTTPS"
+        priority                   = 110
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "443"
+        source_address_prefix      = "Internet"
+        destination_address_prefix = "*"
+      },
+      {
+        name                       = "Allow-SSH-from-Management"
+        priority                   = 120
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "22"
+        source_address_prefix      = module.vnet_example.vnet_cidr
+        destination_address_prefix = "*"
+      }
+    ]
+  }
+
+api = {
+      rules = [
+        for cidr in module.vnet_example.subnet_cidrs_by_tier["web"] : {
+          name                       = substr("Allow-API-from-Web-${replace(cidr, "/", "-")}", 0, 80)
+          priority                   = 100 + index(module.vnet_example.subnet_cidrs_by_tier["web"], cidr)
+          protocol                   = "Tcp"
+          source_port_range          = "*"
+          destination_port_range     = "8080"
+          source_address_prefix      = cidr
+          destination_address_prefix = "*"
+        }
+      ]
+    }
+
+data = {
+      rules = [
+        for cidr in module.vnet_example.subnet_cidrs_by_tier["api"] : {
+          name                       = substr("Allow-API-from-api-${replace(cidr, "/", "-")}", 0, 80)
+          priority                   = 100 + index(module.vnet_example.subnet_cidrs_by_tier["api"], cidr)
+          protocol                   = "Tcp"
+          source_port_range          = "*"
+          destination_port_range     = "5432"
+          source_address_prefix      = cidr
+          destination_address_prefix = "*"
+        }
+      ]
+    }
+}
+
+
+}
