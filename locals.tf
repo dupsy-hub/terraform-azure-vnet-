@@ -16,7 +16,7 @@ locals {
 # Sorted subnet names for stable indexing
 subnet_cidrs = {
   for idx, name in sort([for s in local.all_subnets : s.name]) :
-  name => cidrsubnet(var.vnet_address_space, 8, idx + 1)
+  name => cidrsubnet(var.vnet_address_space, 4, idx + 1)
 }
 
 

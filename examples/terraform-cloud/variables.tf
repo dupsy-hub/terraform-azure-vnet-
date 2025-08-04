@@ -39,3 +39,25 @@ variable "nat_gateway_availability_zones" {
   type    = list(string)
   default = null
 }
+
+variable "subnet_groups" {
+  type = map(object({
+    count = number
+    zone  = string
+  }))
+}
+
+variable "nsgs" {
+  description = "Map of NSGs with their rule sets"
+  type = map(object({
+    rules = list(object({
+      name                       = string
+      priority                   = number
+      protocol                   = string
+      source_port_range          = string
+      destination_port_range     = string
+      source_address_prefix      = string
+      destination_address_prefix = string
+    }))
+  }))
+}
