@@ -43,21 +43,6 @@ resource "azurerm_subnet" "subnets" {
   address_prefixes     = [each.value.cidr]
 }
 
-# resource "azurerm_subnet_nat_gateway_association" "nat_assoc" {
-#   for_each = {
-#     for name, config in local.subnet_map :
-#     name => config
-#     if contains(split("-", name), "gateway")
-#   }
-
-#   subnet_id      = azurerm_subnet.subnets[each.key].id
-#     nat_gateway_id = (
-#     contains(keys(var.nat_gateway_ids_by_zone), each.value.zone)
-#     ? var.nat_gateway_ids_by_zone[each.value.zone]
-#     : values(var.nat_gateway_ids_by_zone)[0]
-#   )
-# }
-
 resource "azurerm_subnet_network_security_group_association" "nsg_assoc" {
   for_each = {
     for name, config in local.subnet_map :
