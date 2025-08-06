@@ -17,6 +17,7 @@ module "vnet_example" {
 
 
   subnet_groups = var.subnet_groups
+  nsg_ids       = module.nsg.nsg_ids
 
 
   nat_gateway_ids_by_zone = module.nat-gateway.nat_gateway_ids_by_zone
@@ -49,3 +50,14 @@ module "nsg" {
 
 
 }
+
+module "app-gateway" {
+  source = "../app-gateway"
+
+  resource_group_name = module.vnet_example.resource_group_name
+  location            = module.vnet_example.location
+  tags                = var.tags
+  subnet_id           = module.vnet_example.subnet_ids["web-subnet-1"]
+
+}
+

@@ -36,6 +36,11 @@ variable "vnet_address_space" {
   description = "The VNet address space"
 }
 
+variable "nsg_ids" {
+  type = map(string)
+}
+
+
 variable "subnet_groups" {
   type = map(object({
     count = number
